@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>The Museum of Us</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09090d;color:#f2eadc;font-family:'DM Sans',sans-serif}canvas{display:block}.intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,#33251e,#171316 42%,#09090d 78%);transition:opacity 1s}.intro.hide{opacity:0;pointer-events:none}.intro:before{content:"";position:absolute;width:min(70vw,650px);aspect-ratio:1;border:1px solid #c6a46a33;border-radius:50%;transform:scaleY(.4) rotate(-24deg)}.intro-inner{position:relative}.eyebrow{font-size:9px;letter-spacing:.28em;color:#c6a46a}.intro h1{font:400 clamp(62px,10vw,116px)/.92 'Playfair Display',serif;letter-spacing:-.05em;margin:30px 0 18px}.intro h1 em{color:#c6a46a}.intro p{font:italic 19px 'Playfair Display';color:#c9bdb0;margin:0 0 42px}.enter{background:transparent;border:1px solid #c6a46a99;color:#e9d8b9;padding:16px 24px;letter-spacing:.2em;font-size:9px;cursor:pointer}.enter:hover{background:#c6a46a;color:#111}.top{position:fixed;top:0;left:0;right:0;padding:24px 30px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;background:linear-gradient(#09090de0,transparent)}.top>*{pointer-events:auto}.brand{font:22px 'Playfair Display';margin-top:4px}.brand i{color:#c6a46a}.hint{position:fixed;top:100px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.17em;color:#c2b6a9;white-space:nowrap;text-shadow:0 2px 8px #000}.panel{position:fixed;left:28px;bottom:28px;width:min(370px,calc(100% - 56px));padding:23px 24px 18px;background:#171417eF;border:1px solid #b28b5066;box-shadow:0 18px 60px #0009;backdrop-filter:blur(14px)}.panel .num{font-size:9px;letter-spacing:.2em;color:#c6a46a}.panel h2{font:400 29px/1.1 'Playfair Display';margin:12px 0 8px}.panel p{font-size:12px;color:#b7aaa0;margin:0}.actions{display:flex;justify-content:space-between;margin-top:22px;padding-top:14px;border-top:1px solid #ffffff1c}.actions button,.chapters{border:0;background:none;color:#d7bd8e;font-size:9px;letter-spacing:.12em;cursor:pointer}.dots{display:flex;gap:6px;margin-top:16px}.dots button{width:19px;height:2px;padding:0;border:0;background:#55483a;cursor:pointer}.dots button.active{background:#d4ad6c}.chapters{position:fixed;right:28px;bottom:28px;padding:13px 16px;background:#171417eF;border:1px solid #b28b5066}.modal{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:#050507c9;backdrop-filter:blur(8px);padding:20px}.modal.show{display:grid}.modal article{position:relative;width:min(520px,100%);padding:34px;background:#171417;border:1px solid #b28b5066}.modal h2{font:400 34px 'Playfair Display';margin:14px 0}.modal p{font:17px/1.65 'Playfair Display';color:#d1c5b8}.close{position:absolute;right:14px;top:14px;background:none;border:1px solid #b28b5066;color:#e9d8b9;padding:8px;cursor:pointer}.foot{position:fixed;right:30px;bottom:34px;color:#80766e;font-size:8px;letter-spacing:.16em;pointer-events:none}@media(max-width:600px){.top{padding:18px}.hint{top:85px;font-size:7px}.panel{left:14px;bottom:14px;width:calc(100% - 28px);padding:18px}.panel h2{font-size:25px}.chapters{right:14px;bottom:14px}.foot{display:none}}
+</style>
+</head>
+<body>
+<div class="intro" id="intro"><div class="intro-inner"><div class="eyebrow">A PRIVATE COLLECTION OF US</div><h1>The Museum<br><em>of Us</em></h1><p>Every moment brought us here.</p><button class="enter" id="enter">ENTER OUR STORY　↗</button><div style="margin-top:72px;font-size:8px;letter-spacing:.24em;color:#746b65">MADE WITH LOVE · FOR YOU, ALWAYS</div></div></div>
+<div class="top"><div><div class="eyebrow">A PRIVATE COLLECTION</div><div class="brand">The Museum <i>of Us</i></div></div><div class="eyebrow">A WALK THROUGH OUR STORY</div></div>
+<div class="hint">DRAG TO LOOK AROUND · TAP A GOLDEN EXHIBIT TO EXPLORE</div>
+<div class="panel" id="panel"><div class="num" id="num">CHAPTER 01 / 06</div><h2 id="title">Where It Began</h2><p id="subtitle">Safal Park · C301 · Nerul East</p><div class="actions"><button id="prev">← PREVIOUS</button><button id="next">NEXT CHAPTER →</button></div><div class="dots" id="dots"></div></div>
+<button class="chapters" id="chapters">EXPLORE CHAPTERS　⌄</button><div class="foot">TAKE YOUR TIME. THERE IS NO NEED TO RUSH.</div>
+<div class="modal" id="modal"><article><button class="close" id="close">CLOSE ×</button><div class="eyebrow">A MOMENT IN OUR STORY</div><h2 id="modalTitle"></h2><div class="eyebrow" id="modalSub"></div><p id="modalText"></p><div class="eyebrow">♥　ALWAYS, US</div></article></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/controls/OrbitControls.js';
+const chapters=[
+['Where It Began','Safal Park · C301 · Nerul East','The place where our paths first crossed. This gallery is waiting for the details and memories only we can add.'],
+['The Day We Became Us','Ayyappa Seva Sangam · Coimbatore','A day of promises, family and the beginning of our life together. Personal photographs will find their place here.'],
+['Little Adventures','All the places in between','The journeys, little detours, shared laughs and ordinary days that became extraordinary.'],
+['Our Little World','The family we built','A celebration of the little world we created together, and the love that keeps growing.'],
+['Things I Want You to Know','A few words from my heart','A quiet room for letters, gratitude and all the things worth saying again.'],
+['And Then, Forever','Our story is still being written','The best chapters are not behind us. They are waiting for us.']];
+let current=0;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#09090d');scene.fog=new THREE.Fog('#09090d',22,70);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,120);camera.position.set(-10,4,12);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.enablePan=false;controls.minDistance=5;controls.maxDistance=18;controls.maxPolarAngle=Math.PI/2.02;controls.target.set(-10,2,0);
+scene.add(new THREE.HemisphereLight('#b7a9a0','#171116',1.1));const key=new THREE.DirectionalLight('#f6d6a0',2.2);key.position.set(-8,12,8);scene.add(key);
+const gold=new THREE.MeshStandardMaterial({color:'#b9955b',metalness:.72,roughness:.27});const dark=new THREE.MeshStandardMaterial({color:'#211d20',metalness:.48,roughness:.35});const floorMat=new THREE.MeshStandardMaterial({color:'#141216',metalness:.5,roughness:.28});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(48,12),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(5,0,0);scene.add(floor);
+const grid=new THREE.GridHelper(48,48,'#5d4932','#28232a');grid.position.set(5,.015,0);grid.material.transparent=true;grid.material.opacity=.22;scene.add(grid);
+const clickable=[];
+chapters.forEach((c,i)=>{const x=-10+i*6;
+ const room=new THREE.Group();room.position.x=x;scene.add(room);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(5.6,5,.35),dark);back.position.set(0,2.5,-3.25);room.add(back);
+ const top=new THREE.Mesh(new THREE.BoxGeometry(5.6,.13,6.8),gold);top.position.set(0,4.95,0);room.add(top);
+ const left=new THREE.Mesh(new THREE.BoxGeometry(.13,2.7,6.5),dark);left.position.set(-2.75,1.35,0);room.add(left);
+ const right=left.clone();right.position.x=2.75;room.add(right);
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(5.6,.13,6.8),dark);plinth.position.set(0,.08,0);room.add(plinth);
+ const spot=new THREE.PointLight('#e9bd78',32,10);spot.position.set(0,4.5,-.5);room.add(spot);
+ const plaque=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.45,.16),gold);plaque.position.set(0,2.5,-2.95);room.add(plaque);
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle='#201a19';ctx.fillRect(0,0,1024,512);ctx.strokeStyle='#c6a46a';ctx.lineWidth=5;ctx.strokeRect(20,20,984,472);ctx.fillStyle='#c6a46a';ctx.font='34px sans-serif';ctx.textAlign='center';ctx.fillText('CHAPTER '+String(i+1).padStart(2,'0'),512,155);ctx.fillStyle='#f1e6d4';ctx.font='48px Georgia';wrapText(ctx,c[0].toUpperCase(),512,245,850,62);ctx.fillStyle='#b7a99a';ctx.font='23px sans-serif';ctx.fillText('THE MUSEUM OF US',512,425);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.48,1.33),new THREE.MeshBasicMaterial({map:tex}));sign.position.set(0,2.5,-2.855);room.add(sign);sign.userData.chapter=i;clickable.push(sign);
+ const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,.45,6),gold);pedestal.position.set(0,.38,.6);room.add(pedestal);
+ const artifact=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),new THREE.MeshStandardMaterial({color:'#b9955b',metalness:.72,roughness:.2,emissive:'#51351a',emissiveIntensity:.3}));artifact.position.set(0,1.25,.6);room.add(artifact);artifact.userData.chapter=i;clickable.push(artifact);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.018,8,80),gold);ring.position.set(0,1.25,.6);ring.rotation.x=Math.PI/2;room.add(ring);
+});
+function wrapText(ctx,text,x,y,maxWidth,lineHeight){const words=text.split(' ');let line='',yy=y;for(const w of words){const test=line+w+' ';if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line.trim(),x,yy);line=w+' ';yy+=lineHeight}else line=test}ctx.fillText(line.trim(),x,yy)}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(clickable);if(hit.length){const i=hit[0].object.userData.chapter;select(i);showMemory(i)}});
+function select(i){current=Math.max(0,Math.min(5,i));const x=-10+current*6;document.querySelector('#num').textContent='CHAPTER '+String(current+1).padStart(2,'0')+' / 06';document.querySelector('#title').textContent=chapters[current][0];document.querySelector('#subtitle').textContent=chapters[current][1];document.querySelectorAll('.dots button').forEach((b,j)=>b.classList.toggle('active',j===current));document.querySelector('#prev').disabled=current===0;document.querySelector('#next').textContent=current===5?'EXPLORE FREELY':'NEXT CHAPTER →';}
+function showMemory(i){document.querySelector('#modalTitle').textContent=chapters[i][0];document.querySelector('#modalSub').textContent=chapters[i][1];document.querySelector('#modalText').textContent=chapters[i][2];document.querySelector('#modal').classList.add('show')}
+chapters.forEach((c,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Chapter '+(i+1));b.onclick=()=>{select(i);focusRoom(i)};document.querySelector('#dots').appendChild(b)});
+function focusRoom(i){const x=-10+i*6;const target=new THREE.Vector3(x,2,0);controls.target.copy(target);camera.position.set(x,4,12);select(i)}
+document.querySelector('#prev').onclick=()=>focusRoom(current-1);document.querySelector('#next').onclick=()=>current===5?document.querySelector('#panel').style.display='none':focusRoom(current+1);
+document.querySelector('#chapters').onclick=()=>{document.querySelector('#panel').style.display='block';select(0);focusRoom(0)};
+document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
+document.querySelector('#enter').onclick=()=>{document.querySelector('#intro').classList.add('hide');setTimeout(()=>document.querySelector('#intro').remove(),1100)};
+select(0);let desiredX=-10;function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
