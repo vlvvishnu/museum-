@@ -43,16 +43,85 @@ box(.18,3.2,.22,8.2,corridorY+1.5,-9.3,terracotta);box(2.4,.16,.22,9.4,corridorY
 const c301=box(2.7,3.2,.2,4,corridorY+1.5,-13.7,M('#78543e'));makeLabel('C301',4,corridorY+3.5,-13.45,2.6);box(2.85,3.35,.15,4,corridorY+1.55,-13.82,gold);
 // Character rig: soft caricature heads, expressive eyes, eyebrows, nose, smile, hair and moving limbs.
 function person(name,shirt,pants,hairstyle='short',scale=1,feature='none',kind='man'){
- const root=new THREE.Group();root.userData.personName=name;root.scale.setScalar(scale);const shirtM=M(shirt),pantsM=M(pants),skinM=M('#b77d60'),hairM=M('#211c1a');
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.68,5,10),shirtM);torso.position.y=1.25;root.add(torso);const neck=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.22,10),skinM);neck.position.y=1.83;root.add(neck);
- const head=new THREE.Group();head.position.y=2.18;root.add(head);sphere(0,0,0,.37,.44,.34,skinM,head);sphere(-.36,-.02,0,.085,.13,.1,skinM,head);sphere(.36,-.02,0,.085,.13,.1,skinM,head);
- if(hairstyle==='curly'){sphere(0,.31,-.015,.4,.27,.36,hairM,head);for(let i=0;i<13;i++){const a=i/13*Math.PI*2;sphere(Math.cos(a)*.29,.36,Math.sin(a)*.22,.12,.13,.12,hairM,head)}}else if(hairstyle==='long'){sphere(0,.29,-.06,.4,.23,.35,hairM,head);sphere(-.34,-.08,-.02,.13,.48,.16,hairM,head);sphere(.34,-.08,-.02,.13,.48,.16,hairM,head)}else if(hairstyle==='grey'){sphere(0,.28,-.04,.4,.2,.34,M('#77746d'),head)}else{sphere(0,.28,-.03,.4,.2,.34,hairM,head);sphere(0,.16,.27,.34,.12,.1,hairM,head)}
- for(const x of [-.145,.145]){const brow=box(.13,.035,.035,0,0,0,M('#45332b'),false);brow.position.set(x,.16,.31);head.add(brow);sphere(x,.015,.315,.065,.075,.035,white,head);sphere(x,.01,.347,.029,.045,.018,eye,head);sphere(x+.008,.03,.363,.012,.014,.008,white,head)}
- sphere(0,-.06,.35,.065,.105,.07,skinM,head);sphere(-.035,-.12,.39,.025,.018,.025,lip,head);sphere(.035,-.12,.39,.025,.018,.025,lip,head);const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),M('#75483d'));smile.position.set(0,-.22,.315);smile.rotation.z=Math.PI;head.add(smile);
- if(feature==='moustache'){sphere(-.085,-.16,.35,.09,.035,.04,hairM,head);sphere(.085,-.16,.35,.09,.035,.04,hairM,head)}if(feature==='bindi'){sphere(0,.24,.34,.035,.045,.018,M('#8d1e25'),head)}if(feature==='glasses'){for(const x of [-.145,.145]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,6,20),M('#554b40',.3,.6));ring.position.set(x,.015,.35);head.add(ring)}box(.1,.025,.02,0,.02,.36,M('#554b40'),false)}
- const legs=[],arms=[];for(const x of [-.15,.15]){const leg=new THREE.Group();leg.position.set(x,.78,0);const lm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.72,10),pantsM);lm.position.y=-.3;leg.add(lm);const shoe=box(.16,.12,.3,0,-.66,.08,M('#292a28'));leg.add(shoe);root.add(leg);legs.push(leg)}for(const x of [-.43,.43]){const arm=new THREE.Group();arm.position.set(x,1.48,0);const am=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.58,4,8),shirtM);am.rotation.z=x<0?-.12:.12;arm.add(am);root.add(arm);arms.push(arm)}
- // Saree drape for Lakshmi: pleated lower wrap and diagonal pallu over shoulder.
- if(kind==='saree'){const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,.9,12),M('#8e2638'));wrap.position.y=.68;root.add(wrap);const pallu=box(.32,1.35,.09,.25,1.45,.05,M('#d2a75d'));pallu.rotation.z=-.32;root.add(pallu);for(let i=0;i<5;i++){const pleat=box(.035,.78,.025,-.16+i*.08,.66,.3,M('#d8b36c'));root.add(pleat)}}
+ const root=new THREE.Group();root.userData.personName=name;root.scale.setScalar(scale);
+ const shirtM=M(shirt),pantsM=M(pants),skinM=M('#bd8064'),hairM=M('#211c1a');
+ const clothDetail=M('#d8c7a8'),darkTrim=M('#42332c'),eyeWhite=M('#fff4e5'),iris=M('#30221c'),lip=M('#70483f');
+ // Tailored torso: tapered waist and shoulders rather than a capsule-shaped tube.
+ const torsoGeo=new THREE.LatheGeometry([
+  new THREE.Vector2(.23,0),new THREE.Vector2(.29,.12),new THREE.Vector2(.31,.48),
+  new THREE.Vector2(.38,.78),new THREE.Vector2(.43,.94),new THREE.Vector2(.36,1.05),
+  new THREE.Vector2(.23,1.08),new THREE.Vector2(.19,.98),new THREE.Vector2(.2,.2)
+ ],20);
+ const torso=new THREE.Mesh(torsoGeo,shirtM);torso.position.y=.88;torso.castShadow=true;root.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.22,20),skinM);neck.position.y=1.91;root.add(neck);
+ // Face with jaw, cheeks, ears, brow ridge and layered hair silhouette.
+ const head=new THREE.Group();head.position.set(0,2.22,0);root.add(head);
+ sphere(0,0,0,.335,.405,.305,skinM,head);
+ sphere(0,-.13,.095,.275,.24,.255,skinM,head);
+ for(const x of [-1,1]){
+  sphere(x*.326,-.035,0,.078,.115,.09,skinM,head);
+  sphere(x*.145,-.055,.222,.105,.09,.065,M('#c78c70'),head);
+  sphere(x*.145,-.035,.274,.072,.055,.027,eyeWhite,head);
+  sphere(x*.145,-.035,.299,.036,.043,.018,iris,head);
+  sphere(x*.137,-.018,.315,.012,.015,.008,eyeWhite,head);
+  const brow=box(.14,.035,.035,0,0,0,M('#382720'),false);brow.position.set(x*.145,.105,.285);head.add(brow);
+ }
+ // Nose bridge and rounded tip project from the face.
+ sphere(0,-.075,.285,.052,.115,.072,skinM,head);
+ sphere(0,-.145,.326,.073,.048,.06,M('#b97960'),head);
+ for(const x of [-.035,.035])sphere(x,-.17,.365,.013,.009,.012,darkTrim,head);
+ // Soft smile with a defined lower lip.
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.085,.012,8,24,Math.PI),lip);smile.position.set(0,-.235,.285);smile.rotation.z=Math.PI;head.add(smile);
+ sphere(0,-.28,.275,.055,.018,.018,M('#c88776'),head);
+ // Hairstyle is a sculpted cap with individual curls/locks, not a featureless sphere.
+ if(hairstyle==='curly'){
+  sphere(0,.29,-.015,.365,.255,.315,hairM,head);
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2;const y=.22+((i%4)*.045);sphere(Math.cos(a)*.285,y,Math.sin(a)*.235,.075,.085,.075,hairM,head)}
+  for(let i=0;i<8;i++)sphere(-.24+i*.068,.38,.15,.065,.075,.07,hairM,head);
+ }else if(hairstyle==='long'){
+  sphere(0,.28,-.06,.365,.23,.32,hairM,head);
+  sphere(-.31,-.12,-.02,.12,.48,.16,hairM,head);sphere(.31,-.12,-.02,.12,.48,.16,hairM,head);
+  sphere(0,.42,-.12,.28,.13,.2,hairM,head);
+ }else if(hairstyle==='grey'){
+  sphere(0,.29,-.05,.35,.2,.31,M('#89877f'),head);
+  sphere(-.29,.08,.04,.08,.17,.12,M('#aaa69a'),head);sphere(.29,.08,.04,.08,.17,.12,M('#aaa69a'),head);
+ }else{
+  sphere(0,.29,-.04,.35,.21,.31,hairM,head);sphere(0,.14,.235,.3,.105,.105,hairM,head);
+ }
+ if(feature==='moustache'){
+  sphere(-.075,-.185,.31,.09,.035,.045,hairM,head);sphere(.075,-.185,.31,.09,.035,.045,hairM,head);
+  sphere(0,-.205,.305,.055,.025,.035,hairM,head);
+ }
+ if(feature==='bindi'){sphere(0,.205,.292,.026,.034,.016,M('#9e1d2a'),head)}
+ if(feature==='glasses'){
+  for(const x of [-.145,.145]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,8,24),M('#66594a',.3,.55));ring.position.set(x,-.035,.292);head.add(ring)}
+  box(.08,.018,.018,0,-.025,.3,M('#66594a'),false);
+ }
+ // Arms with shoulders, forearms and hands; legs with shaped trousers and shoes.
+ const legs=[],arms=[];
+ for(const x of [-.145,.145]){
+  const leg=new THREE.Group();leg.position.set(x,.84,0);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.115,.34,5,10),pantsM);upper.position.y=-.24;leg.add(upper);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.17,.12,.31),M('#292622'));shoe.position.set(0,-.66,.08);leg.add(shoe);root.add(leg);legs.push(leg);
+ }
+ for(const x of [-.39,.39]){
+  const arm=new THREE.Group();arm.position.set(x,1.68,0);
+  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.35,5,10),shirtM);upper.rotation.z=x<0?-.1:.1;upper.position.y=-.23;arm.add(upper);
+  const fore=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.29,5,10),skinM);fore.position.set(x<0?-.025:.025,-.58,.015);arm.add(fore);
+  sphere(0,-.79,.02,.09,.105,.075,skinM,arm);root.add(arm);arms.push(arm);
+ }
+ // Clothing accents: shirt placket/buttons, collar, cuffs; saree has pleats and gold border.
+ if(kind!=='saree'){
+  box(.035,.7,.018,0,1.38,.355,clothDetail,false);
+  for(let y=1.15;y<1.88;y+=.16)sphere(0,y,.374,.022,.022,.012,darkTrim,root);
+  const collarL=box(.14,.18,.055,-.105,1.91,.22,shirtM,false);collarL.rotation.z=-.25;
+  const collarR=box(.14,.18,.055,.105,1.91,.22,shirtM,false);collarR.rotation.z=.25;
+ }else{
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.39,.57,.9,28,1),M('#17191b'));skirt.position.y=.69;root.add(skirt);
+  const pallu=new THREE.Mesh(new THREE.BoxGeometry(.3,1.25,.075),M('#d3ad69'));pallu.position.set(.24,1.43,.24);pallu.rotation.z=-.28;root.add(pallu);
+  const border=new THREE.Mesh(new THREE.BoxGeometry(.34,.08,.09),M('#d8b66f'));border.position.set(.24,.84,.28);border.rotation.z=-.28;root.add(border);
+  for(let i=0;i<9;i++){const pleat=box(.025,.75,.018,-.24+i*.06,.68,.43,M('#b28b4d'),false);root.add(pleat)}
+ }
  root.userData={name,head,legs,arms,walkPhase:Math.random()*6};return root;
 }
 const vishnu=person('Vishnu','#315e7b','#292a2b','curly',1.02,'moustache'),dad=person('Venkatesan','#777b80','#eee9dc','grey',.98,'moustache'),mom=person('Your mother Latha','#e99c18','#9e2f35','long',.94,'bindi');const guests=[vishnu,dad,mom];guests.forEach((p,i)=>scene.add(p));
