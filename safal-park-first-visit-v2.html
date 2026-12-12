@@ -37,8 +37,10 @@ box(7,.3,2.4,4,1.75,11.6,terracotta);box(5.4,2.4,.18,4,1.3,10.4,glass);box(1.1,2
 // Lift shaft, cabin, doors and a floor display. The cabin physically travels up the shaft.
 box(5.4,11,.42,4,5.5,5.7,dark);const shaftBack=box(4.8,10.6,.12,4,5.5,5.45,M('#65706c'));const cabin=new THREE.Group();scene.add(cabin);const cabFloor=box(4.3,.18,3.4,4,.2,5.15,M('#8d8b82'));const cabBack=box(4.3,4.5,.14,4,2.45,3.55,M('#929b99',.3,.4));const cabLeft=box(.12,4.5,3.4,1.9,2.45,5.15,M('#7c8986',.3,.4));const cabRight=box(.12,4.5,3.4,6.1,2.45,5.15,M('#7c8986',.3,.4));for(const o of [cabFloor,cabBack,cabLeft,cabRight]){scene.remove(o);cabin.add(o)}cabin.position.set(0,0,0);
 const doorL=box(2.05,4.4,.18,2.95,2.4,3.35,M('#b7bfba',.28,.55));const doorR=box(2.05,4.4,.18,5.05,2.4,3.35,M('#aab4b0',.28,.55));const display=makeLabel('G',7,5.3,3.2,1.4);box(.25,.5,.14,7,2.15,3.3,gold);makeLabel('LIFT',4,5.1,3.25,2.1);
-// Third floor corridor and C301 door are elevated at floor 3 (9m).
-const corridorY=9;box(22,.25,12,4,corridorY-.25,-8,M('#c6bca9'));box(22,4, .2,4,corridorY+1.8,-14,M('#e1d8c9'));for(let x=-5;x<=13;x+=4.5){box(2.7,3.2,.18,x,corridorY+1.5,-13.8,M('#8c674e'));box(1.2,1.5,.08,x,corridorY+1.55,-13.65,M('#c9a97c'));}const c301=box(2.7,3.2,.2,4,corridorY+1.5,-13.7,M('#78543e'));makeLabel('C301',4,corridorY+3.5,-13.45,2.6);
+// Third floor corridor, first common gate on the right, then the separate C301 home gate.
+const corridorY=9;box(22,.25,12,4,corridorY-.25,-8,M('#c6bca9'));box(22,4, .2,4,corridorY+1.8,-14,M('#e1d8c9'));for(let x=-5;x<=13;x+=4.5){box(2.7,3.2,.18,x,corridorY+1.5,-13.8,M('#8c674e'));box(1.2,1.5,.08,x,corridorY+1.55,-13.65,M('#c9a97c'));}// First right-side access gate encountered after leaving the lift.
+box(.18,3.2,.22,8.2,corridorY+1.5,-9.3,terracotta);box(2.4,.16,.22,9.4,corridorY+3.05,-9.3,gold);box(.14,3.1,.14,10.6,corridorY+1.5,-9.3,rail);for(let y=corridorY+.35;y<corridorY+3;y+=.45)box(2.35,.045,.08,9.4,y,-9.3,rail);makeLabel('C WING GATE',9.4,corridorY+3.55,-9.1,3.5);
+const c301=box(2.7,3.2,.2,4,corridorY+1.5,-13.7,M('#78543e'));makeLabel('C301',4,corridorY+3.5,-13.45,2.6);box(2.85,3.35,.15,4,corridorY+1.55,-13.82,gold);
 // Character rig: soft caricature heads, expressive eyes, eyebrows, nose, smile, hair and moving limbs.
 function person(name,shirt,pants,hairstyle='short',scale=1,feature='none',kind='man'){
  const root=new THREE.Group();root.userData.personName=name;root.scale.setScalar(scale);const shirtM=M(shirt),pantsM=M(pants),skinM=M('#b77d60'),hairM=M('#211c1a');
@@ -57,15 +59,15 @@ const vishnu=person('Vishnu','#315e7b','#292a2b','curly',1.02,'moustache'),dad=p
 const hari=person('Hari','#263d52','#30302d','short',1.02,'moustache'),hostLatha=person('Lakshmi mother Latha','#76513d','#3b302b','long',.95,'bindi'),sabari=person('Sabari','#26313b','#17191b','short',.9,'none');const hosts=[hari,hostLatha,sabari];hosts.forEach(p=>{scene.add(p);p.visible=false});
 const lakshmi=person('Lakshmi','#191a20','#171719','long',.98,'bindi','saree');scene.add(lakshmi);lakshmi.visible=false;
 // Every milestone moves the visitor trio together. Position order: Vishnu front, parents just behind.
-const waypoints=[new THREE.Vector3(0,0,47),new THREE.Vector3(13,0,34),new THREE.Vector3(19,0,17),new THREE.Vector3(4,0,11),new THREE.Vector3(4,0,5),new THREE.Vector3(4,9,5),new THREE.Vector3(4,9,-7),new THREE.Vector3(4,9,-11),new THREE.Vector3(4,9,-11)];
+const waypoints=[new THREE.Vector3(0,0,47),new THREE.Vector3(0,0,34),new THREE.Vector3(18,0,19),new THREE.Vector3(4,0,11),new THREE.Vector3(4,0,5),new THREE.Vector3(4,9,5),new THREE.Vector3(7,9,-9),new THREE.Vector3(4,9,-11),new THREE.Vector3(4,9,-11)];
 const stages=[
  ['ARRIVAL','Outside Safal Park','You, your mother and father arrive together. Your family walks towards the L-shaped society entrance.','WALK TO THE L-BEND →'],
- ['THE L-BEND','Turn into Safal Park','The three of you follow the bend in the driveway. The open car park is on the right-hand corner.','WALK INTO THE CAR PARK →'],
+ ['THE L-BEND','Turn right at the L-bend','You reach the inside corner of the L-shaped driveway. Turn right here; the open car park is immediately on your right.','TURN INTO THE CAR PARK →'],
  ['OPEN CAR PARK','Right-hand corner parking','You walk past the parked cars and continue towards the apartment entrance. Your parents stay with you.','ENTER THE BUILDING →'],
  ['GROUND-FLOOR LOBBY','Inside the building','You enter the lobby together. The lift is ahead. The three of you wait for it.','CALL THE LIFT →'],
  ['THE LIFT','Select the third floor','The lift arrives. Your family steps inside. Choose floor 3 on the panel.','SELECT FLOOR 3 →'],
  ['LIFT JOURNEY','Going up to floor 3','The doors close. The lift travels upwards. Your parents are right beside you.','WAIT FOR THE DOORS →'],
- ['THIRD FLOOR','C wing · Third floor','The lift opens. You, your mother and father step out and walk down the corridor.','WALK TO C301 →'],
+ ['THIRD FLOOR','The corridor and first gate','The lift opens. Turn right with your parents, walk along the corridor and pass the first common C-wing gate. C301 is the next gate.','CONTINUE TO C301 →'],
  ['AT C301','Meeting Hari, Latha and Sabari','Hari, Lakshmi’s mother Latha and Sabari come forward to welcome all three of you. You greet them first.','MEET LAKSHMI →'],
  ['THE MOMENT','Lakshmi arrives in a saree','After greeting her family, Lakshmi appears at the doorway in her saree. This is the person you travelled all this way to see.','REPLAY THE VISIT ↺']
 ];
@@ -92,7 +94,7 @@ document.querySelector('#next').onclick=next;document.querySelector('#reset').on
 document.querySelectorAll('[data-floor]').forEach(b=>b.onclick=()=>{if(b.dataset.floor!=='3')return;document.querySelector('#floorpanel').classList.remove('show');setStage(5);liftPhase='opening';liftT=0;document.querySelector('#description').textContent='The lift doors open. You, your mother and father step into the cabin together.'});
 function setDoors(open){doorL.position.x= open?1.9:2.95;doorR.position.x=open?6.1:5.05}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);document.querySelectorAll('.mobile button').forEach(b=>{const k=b.dataset.key.toLowerCase();b.onpointerdown=()=>keys[k]=true;['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});renderer.domElement.onpointerdown=e=>{drag=true;lastX=e.clientX};addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+const clock=new THREE.Clock();function animate(){const dt=Math.min(clock.getDelta(),.04);
  // Milestone transitions move all three visitors in formation, not just the camera.
  if(mode==='walking'){moveT+=dt;const q=Math.min(1,moveT/moveDuration),e=q*q*(3-2*q);guests.forEach((p,i)=>p.position.lerpVectors(moveFrom[i],moveTo[i],e));if(q>=1){mode='idle';faceParty(new THREE.Vector3(4,guests[0].position.y,3));}}
  if(mode==='greeting'){moveT+=dt;const q=Math.min(1,moveT/1.8);hosts.forEach((p,i)=>{p.position.x=1+i*1.6+Math.sin(q*Math.PI)*.12;p.rotation.z=Math.sin(q*Math.PI*2)*.035;p.userData.arms[1].rotation.z=-Math.sin(q*Math.PI)*.85});if(q>=1){hosts.forEach(p=>p.userData.arms[1].rotation.z=0);mode='idle'}}
@@ -107,6 +109,6 @@ const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);
  if(mode==='idle'&&stage!==4&&stage!==5&&stage!==7&&stage!==8){let f=0,s=0;if(keys.w||keys.arrowup)f=1;if(keys.s||keys.arrowdown)f=-1;if(keys.a||keys.arrowleft)s=-1;if(keys.d||keys.arrowright)s=1;if(f||s){const lead=guests[0],sp=4.5*dt;lead.position.x+=Math.cos(yaw)*s*sp+Math.sin(yaw)*f*sp;lead.position.z+=Math.sin(yaw)*s*sp-Math.cos(yaw)*f*sp;for(let i=1;i<3;i++){const dest=new THREE.Vector3(lead.position.x+(i===1?-1.65:1.65),lead.position.y,lead.position.z+1.45);guests[i].position.lerp(dest,.12)}}}
  // Character walk cycle with swinging arms and legs.
  guests.forEach((p,i)=>{const walking=mode==='walking'||(mode==='idle'&&(keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright));const phase=clock.elapsedTime*8+i*.8;p.userData.legs.forEach((l,j)=>l.rotation.x=walking?Math.sin(phase+j*Math.PI)*.42:0);p.userData.arms.forEach((a,j)=>a.rotation.x=walking?Math.sin(phase+j*Math.PI+Math.PI)*.28:0)});
- const lead=guests[0].position;let look=new THREE.Vector3(lead.x,lead.y+2.2,lead.z);let cam=new THREE.Vector3(lead.x+Math.sin(yaw)*10,lead.y+5.6,lead.z+Math.cos(yaw)*10);if(stage===7||stage===8){look.set(4,11,-12);cam.set(4,15,-3)}if(stage===4||stage===5){look.set(4,4.5,5);cam.set(4,8,15)}camera.position.lerp(cam,.065);camera.lookAt(look);renderer.render(scene,camera)}animate();
+ const lead=guests[0].position;let look=new THREE.Vector3(lead.x,lead.y+2.2,lead.z);let cam=new THREE.Vector3(lead.x+Math.sin(yaw)*10,lead.y+5.6,lead.z+Math.cos(yaw)*10);if(stage===7||stage===8){look.set(4,11,-12);cam.set(4,15,-3)}if(stage===4){look.set(4,4.5,5);cam.set(4,8,15)}if(stage===5){look.set(4,cabin.position.y+4.5,5);cam.set(4,cabin.position.y+8,15)}if(stage===6){look.set(5,11,-8);cam.set(5,15,1)}camera.position.lerp(cam,.065);camera.lookAt(look);renderer.render(scene,camera)}renderer.setAnimationLoop(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
