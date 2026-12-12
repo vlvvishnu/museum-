@@ -124,9 +124,9 @@ function person(name,shirt,pants,hairstyle='short',scale=1,feature='none',kind='
  }
  root.userData={name,head,legs,arms,walkPhase:Math.random()*6};return root;
 }
-const vishnu=person('Vishnu','#315e7b','#292a2b','curly',1.02,'moustache'),dad=person('Venkatesan','#777b80','#eee9dc','grey',.98,'moustache'),mom=person('Your mother Latha','#e99c18','#9e2f35','long',.94,'bindi');const guests=[vishnu,dad,mom];guests.forEach((p,i)=>scene.add(p));
+const vishnu=person('Vishnu','#e8c45e','#26364b','curly',1.02,'moustache'),dad=person('Venkatesan','#777b80','#eee9dc','grey',.98,'moustache'),mom=person('Your mother Latha','#e99c18','#9e2f35','long',.94,'bindi');const guests=[vishnu,dad,mom];guests.forEach((p,i)=>scene.add(p));
 const hari=person('Hari','#263d52','#30302d','short',1.02,'moustache'),hostLatha=person('Lakshmi mother Latha','#76513d','#3b302b','long',.95,'bindi'),sabari=person('Sabari','#26313b','#17191b','short',.9,'none');const hosts=[hari,hostLatha,sabari];hosts.forEach(p=>{scene.add(p);p.visible=false});
-const lakshmi=person('Lakshmi','#191a20','#171719','long',.98,'bindi','saree');scene.add(lakshmi);lakshmi.visible=false;
+const lakshmi=person('Lakshmi','#087b68','#173d35','long',.98,'glasses','saree');scene.add(lakshmi);lakshmi.visible=false;
 // Every milestone moves the visitor trio together. Position order: Vishnu front, parents just behind.
 const waypoints=[new THREE.Vector3(0,0,47),new THREE.Vector3(0,0,34),new THREE.Vector3(18,0,19),new THREE.Vector3(4,0,11),new THREE.Vector3(4,0,5),new THREE.Vector3(4,9,5),new THREE.Vector3(7,9,-9),new THREE.Vector3(4,9,-11),new THREE.Vector3(4,9,-11)];
 const stages=[
