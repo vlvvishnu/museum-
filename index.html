@@ -45,22 +45,42 @@ for(let f=0;f<6;f++){
 // Distinctive terracotta vertical facade bands and roof coping.
 for(const x of [-7.7,-1,5.5,15.7]) box(.32,18.8,.18,x,9.5,21.15,mat('#b8795c'));
 box(24.6,.22,.35,4,19,15,mat('#a66d54'));
-// Compound frontage, low peach wall, metal railings and central vehicle/pedestrian gate.
-box(8,1.35,.38,-5, .72,23.4,mat('#c9b49d'));
-box(8,1.35,.38,13,.72,23.4,mat('#c9b49d'));
-box(.35,2.6,.35,-9,1.3,23.4,mat('#b77d5e'));
-box(.35,2.6,.35,17,1.3,23.4,mat('#b77d5e'));
-for(let x=-8;x<=16;x+=1.15){box(.055,1.25,.055,x,1.65,23.4,mat('#394642'))}
-box(24,.12,.12,4,2.28,23.4,mat('#394642'));
-box(7,1.05,.18,4,3.6,23.25,gold);
-label('SAFAL PARK CHS LTD.',4,3.65,23.4);
-// Entrance canopy and ground-floor lobby.
+// Compound entrance follows the user's satellite screenshot: approach bends in an L,
+// with the first open car park occupying the right-hand corner inside the gate.
+box(100,.12,10,0,-.03,34,asphalt,false);
+box(100,.12,10,20,-.02,27,asphalt,false);
+box(18,.12,18,20,-.01,17,asphalt,false); // open right-corner parking court
+// Peach boundary wall and railings leave a vehicle opening at the L-bend.
+box(22,1.2,.35,-9,.65,23.4,mat('#c9b49d'));
+box(10,1.2,.35,7,.65,23.4,mat('#c9b49d'));
+box(.35,2.5,.35,-20,1.25,23.4,mat('#b77d5e'));
+box(.35,2.5,.35,13,1.25,23.4,mat('#b77d5e'));
+for(let x=-19;x<=12;x+=1.2){if(x>-1&&x<7)continue;box(.055,1.15,.055,x,1.55,23.4,mat('#394642'))}
+// Gate piers and open gate at the right-side turn.
+box(.45,2.7,.45,13,1.35,29,mat('#b77d5e'));
+box(.45,2.7,.45,23,1.35,29,mat('#b77d5e'));
+for(let z=25;z<29;z+=.65)box(.06,2,.06,13.6,1.3,z,mat('#394642'));
+box(5,1.05,.18,18,3.5,28.7,gold);
+label('SAFAL PARK CHS LTD.',18,3.55,28.8);
+// Marked parking bays and parked cars in the open right-hand corner.
+for(let x=15;x<=25;x+=5){box(.045,.02,7,x,.07,17,mat('#e2dfcf'),false)}
+function parkedCar(x,z,color){const body=box(2.1,.75,4.1,x,.62,z,mat(color));const roof=box(1.55,.65,2.1,x,1.25,z-.15,mat('#c6d0cf',.35));box(1.7,.08,1.5,x,1.58,z-.15,mat('#789095',.3));}
+parkedCar(17,15,'#e7e5dd');parkedCar(23,19,'#65737a');parkedCar(22,12,'#9caaa3');
+// Lobby entrance and canopy on the front/right approach side.
 box(7,.25,2.2,4,1.8,21.8,mat('#9e6048'));
 box(5.2,2.1,.16,4,1.15,21.15,windowMat);
 for(let x=-8;x<=16;x+=8) tree(x,24.8,.55);
-// Small roadside shopfronts beside the society, as visible in the street-level reference.
-box(5,3.2,3,20,1.6,18,mat('#c5b39a'));
-box(4,.9,.08,20,2.25,19.55,mat('#566b66'));
+// Lift lobby and a simple visible elevator bay just inside the entrance.
+box(5.2,4.8,.35,4,2.4,18.4,dark);
+const liftDoorL=box(1.05,3.5,.16,3.0,1.85,18.18,mat('#9da6a5',.28,.55));
+const liftDoorR=box(1.05,3.5,.16,5.0,1.85,18.18,mat('#9da6a5',.28,.55));
+box(2.25,.12,.18,4,3.7,18.12,gold);
+const liftCabin=box(2.15,3.65,3.0,4,1.85,16.65,mat('#777f7d',.35,.35));
+const liftPanel=box(.18,.65,.12,5.45,2.15,18.0,gold);
+const floorDisplay=label('G',5.45,3.05,17.9);
+const liftCall=box(.22,.38,.1,5.45,1.8,18.0,mat('#d6c8a5'));
+label('LIFT',4,4.15,18.2);
+
 function label(text,x,y,z,color='#fff4dc'){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(20,30,27,.82)';ctx.fillRect(0,0,512,128);ctx.fillStyle=color;ctx.font='bold 32px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,78);const tex=new THREE.CanvasTexture(c);const mesh=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));mesh.position.set(x,y,z);scene.add(mesh);return mesh}
 label('SAFAL PARK · CHS',4,4.1,21.2);
 function person(x,z,shirt,scale=1){const g=new THREE.Group();g.position.set(x,0,z);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28*scale,.65*scale,4,8),mat(shirt));torso.position.y=1.15*scale;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.23*scale,12,10),mat('#b98765'));head.position.y=1.85*scale;g.add(head);const legmat=mat('#343b3b');for(const dx of [-.13,.13]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09*scale,.11*scale,.65*scale,8),legmat);leg.position.set(dx,.43*scale,0);g.add(leg)}scene.add(g);return g}
@@ -69,21 +89,26 @@ const family=[person(1,26,'#9a684f'),person(3,26,'#6f8271'),person(5,26,'#9a8b56
 label('HARI',1,2.6,26);label('LAKSHMI MOTHER · LATHA',3,2.6,26);label('SABARI',7,2.6,26);label('LAKSHMI',9,2.6,26);
 label('YOUR DAD · VENKATESAN',-1,2.6,13);label('YOUR MOM · LATHA',2.4,2.6,13);
 const steps=[
-['THE APPROACH','Nerul, Navi Mumbai','We arrive together, with relatives, making our way through the neighbourhood towards Safal Park.'],
-['THE NEIGHBOURHOOD','Sector 25 · Nerul East','The familiar residential streets bring us closer. Safal Park is just ahead.'],
-['THE ENTRANCE','Safal Park CHS','We reach the society gate. Hari, Latha and Sabari are inside, waiting for us.'],
-['UP TO C301','The third floor','We enter the building and make our way up to the third floor. The anticipation builds with every step.'],
-['THE MEETING','Lakshmi’s home · C301','And there she is — Lakshmi. The moment this whole journey was leading to.']
+['THE APPROACH','Nerul, Navi Mumbai','We arrive together and walk towards Safal Park.'],
+['THE L-BEND','Turn into the society approach','Follow the bend in the entrance driveway. The building and its open parking area come into view.'],
+['OPEN CAR PARK','Right-hand corner of Safal Park','The first open car-parking area is on the right corner as we enter. We walk past the parked cars towards the building entrance.'],
+['GROUND-FLOOR LOBBY','Inside Safal Park','We leave the parking area and enter the apartment lobby together.'],
+['THE LIFT','Press the lift button','The lift arrives. Everyone steps inside. Press “3” and watch the floor indicator rise.'],
+['THIRD FLOOR','Floor 3 · C wing','The doors open on the third floor. We step out into the corridor and look for C301.'],
+['THE FIRST MEETING','Lakshmi’s home · C301','We reach the door. Lakshmi and her family welcome both families. This is the moment we came for.']
 ];
-let step=0;const waypoints=[new THREE.Vector3(0,5,13),new THREE.Vector3(0,5,19),new THREE.Vector3(4,5,23),new THREE.Vector3(4,9,23),new THREE.Vector3(4,9,23)];
-const player=new THREE.Vector3(0,0,13);let targetPos=player.clone();let yaw=0;const keys={};let walking=false;
-function updateStep(i){step=Math.max(0,Math.min(4,i));document.querySelector('#step').textContent=String(step+1).padStart(2,'0')+' / 05 · '+steps[step][0];document.querySelector('#eyebrow').textContent=steps[step][0];document.querySelector('#heading').textContent=steps[step][1];document.querySelector('#description').textContent=steps[step][2];document.querySelector('#bar').style.width=(step+1)*20+'%';document.querySelector('#next').textContent=step===4?'REPLAY THE JOURNEY':'CONTINUE WALK →';targetPos.copy(waypoints[step]);}
-function moveToNext(){if(step===4){updateStep(0);return}updateStep(step+1)}
-document.querySelector('#next').onclick=moveToNext;document.querySelector('#reset').onclick=()=>{player.set(0,0,13);visitor.position.set(0,0,11);updateStep(0)};
+let step=0;const waypoints=[new THREE.Vector3(0,5,34),new THREE.Vector3(13,5,31),new THREE.Vector3(19,5,19),new THREE.Vector3(4,5,19),new THREE.Vector3(4,5,18),new THREE.Vector3(4,9,18),new THREE.Vector3(4,9,15)];
+const player=new THREE.Vector3(0,0,34);let targetPos=player.clone();let yaw=0;const keys={};let walking=false;
+let liftMoving=false,liftProgress=0,liftArrived=false;
+function updateStep(i){step=Math.max(0,Math.min(6,i));document.querySelector('#step').textContent=String(step+1).padStart(2,'0')+' / 07 · '+steps[step][0];document.querySelector('#eyebrow').textContent=steps[step][0];document.querySelector('#heading').textContent=steps[step][1];document.querySelector('#description').textContent=steps[step][2];document.querySelector('#bar').style.width=(step+1)/7*100+'%';document.querySelector('#next').textContent=step===6?'REPLAY THE JOURNEY':step===4?'CALL LIFT / SELECT 3 →':'CONTINUE →';targetPos.copy(waypoints[step]);if(step===4){document.querySelector('#next').textContent=liftArrived?'LIFT ARRIVED · STEP OUT →':'CALL LIFT / SELECT 3 →';}}
+function moveToNext(){if(step===6){updateStep(0);player.set(0,0,34);return}if(step===4&&!liftArrived){liftMoving=true;document.querySelector('#description').textContent='The doors close. The lift begins moving up…';return}if(step===4&&liftArrived){updateStep(5);return}if(step===3){updateStep(4);return}updateStep(step+1)}
+document.querySelector('#next').onclick=moveToNext;document.querySelector('#reset').onclick=()=>{player.set(0,0,34);visitor.position.set(0,0,32);liftMoving=false;liftArrived=false;liftProgress=0;liftDoorL.position.x=3.0;liftDoorR.position.x=5.0;updateStep(0)};
 document.querySelector('#begin').onclick=()=>{document.querySelector('#welcome').classList.add('hide');setTimeout(()=>document.querySelector('#welcome').remove(),900);updateStep(0)};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll('.mobile button').forEach(b=>{const k=b.dataset.key.toLowerCase();b.addEventListener('pointerdown',()=>keys[k]=true);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.004;lastX=e.clientX}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let forward=0,side=0;if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;if(keys.a||keys.arrowleft)side=-1;if(keys.d||keys.arrowright)side=1;const speed=5.2*dt;const fwd=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.addScaledVector(fwd,forward*speed);player.addScaledVector(right,side*speed);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,-3,29);visitor.position.set(player.x,0,player.z);visitor.rotation.y=yaw;const camTarget=new THREE.Vector3(player.x,2.5,player.z);const camPos=new THREE.Vector3(player.x+Math.sin(yaw)*10,6+ (step===3?3:0),player.z+Math.cos(yaw)*10);camera.position.lerp(camPos,.08);camera.lookAt(camTarget);companions.forEach((p,i)=>{p.position.x=player.x+(i-2)*1.15;p.position.z=player.z+1.5+Math.sin(clock.elapsedTime*1.2+i)*.12});renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let forward=0,side=0;if(keys.w||keys.arrowup)forward=1;if(keys.s||keys.arrowdown)forward=-1;if(keys.a||keys.arrowleft)side=-1;if(keys.d||keys.arrowright)side=1;const speed=5.2*dt;const fwd=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));player.addScaledVector(fwd,forward*speed);player.addScaledVector(right,side*speed);player.x=THREE.MathUtils.clamp(player.x,-42,42);player.z=THREE.MathUtils.clamp(player.z,8,40);visitor.position.set(player.x,0,player.z);visitor.rotation.y=yaw;const camTarget=new THREE.Vector3(player.x,2.5,player.z);const camPos=new THREE.Vector3(player.x+Math.sin(yaw)*10,6+ (step>=5?3:0),player.z+Math.cos(yaw)*10);camera.position.lerp(camPos,.08);camera.lookAt(camTarget);
+if(liftMoving){liftProgress=Math.min(1,liftProgress+dt*.32);liftDoorL.position.x=3.0+liftProgress*.95;liftDoorR.position.x=5.0-liftProgress*.95;if(liftProgress>=1){liftMoving=false;liftArrived=true;floorDisplay.position.y=3.05;document.querySelector('#description').textContent='Floor 3. The lift doors open. Everyone is ready to step out.';document.querySelector('#next').textContent='LIFT ARRIVED · STEP OUT →';}}
+companions.forEach((p,i)=>{p.position.x=player.x+(i-2)*1.15;p.position.z=player.z+1.5+Math.sin(clock.elapsedTime*1.2+i)*.12});renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
