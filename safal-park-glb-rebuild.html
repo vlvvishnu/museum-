@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18211e;color:#f5efdf;font-family:Arial,sans-serif}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between}.brand{font:24px Georgia;text-shadow:0 2px 8px #000}.brand small{display:block;color:#e2c48c;font:10px Arial;letter-spacing:.2em;margin-bottom:6px}.step,.panel{background:#101a18ed;border:1px solid #c7a86c}.step{padding:10px;font-size:10px}.panel{position:absolute;left:16px;bottom:16px;width:min(470px,calc(100% - 32px));padding:16px;pointer-events:auto}.eyebrow{font-size:10px;letter-spacing:.2em;color:#e2c48c}.panel h1{font:28px Georgia;margin:8px 0}.panel p{font-size:13px;line-height:1.5;color:#d7d6cb;margin:0}.buttons{display:flex;gap:9px;margin-top:13px}.buttons button{padding:12px;border:1px solid #d5b77e;background:#d5b77e;color:#18211e;font-weight:bold}.buttons .ghost{background:transparent;color:#f0dfbd}.loading{position:fixed;inset:0;z-index:4;display:grid;place-items:center;background:#19231f;text-align:center;padding:24px}.loading.hide{display:none}.loading h1{font:34px Georgia}.loading p{max-width:440px;line-height:1.5}.hint{position:absolute;right:15px;bottom:22px;font-size:10px;text-align:right;text-shadow:0 2px 8px #000}@media(max-width:650px){.panel{left:9px;bottom:9px;width:calc(100% - 18px);padding:13px}.panel h1{font-size:23px}.hint{display:none}}
 </style></head><body>
-<div class="loading" id="loading"><div><div class="eyebrow">A MEMORY RECREATED · NERUL</div><h1>Preparing your family visit</h1><p>Loading a rigged GLB humanoid and animation clips. Seven instances will use the clothing colours you supplied.</p><div id="status">Loading character asset…</div></div></div>
+<div class="loading" id="loading"><div><div class="eyebrow">A MEMORY RECREATED · NERUL</div><h1 id="loadTitle">Preparing your family visit</h1><p id="loadMessage">Loading the shared rigged character asset. If the primary host is slow, the page will try a second source.</p><div id="status">Loading character asset…</div><button id="retry" style="display:none;margin-top:20px;padding:13px 18px;border:0;background:#d5b77e;color:#18211e;font-weight:bold">RETRY CHARACTER LOAD</button><button id="continue" style="display:none;margin:12px 0 0 8px;padding:13px 18px;border:1px solid #d5b77e;background:transparent;color:#f5efdf">CONTINUE WITHOUT CHARACTERS</button></div></div>
 <div class="hud"><div class="top"><div class="brand"><small>ONE JOURNEY · ONE MEMORY</small>The first visit</div><div class="step" id="step">01 / 07 · ARRIVAL</div></div><section class="panel"><div class="eyebrow" id="eyebrow">ARRIVAL</div><h1 id="heading">Safal Park, Nerul</h1><p id="desc">You arrive with your mother and father. Walk towards the society entrance.</p><div class="buttons"><button id="next">WALK TO THE L-BEND →</button><button class="ghost" id="reset">RESTART</button></div></section><div class="hint">DRAG TO LOOK AROUND<br>STORY BUTTON TO CONTINUE</div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <script type="module">
@@ -28,7 +28,45 @@ const people=[],mixers=[];let clips=[];
 function tint(root,p){root.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const arr=Array.isArray(o.material)?o.material:[o.material];const out=arr.map(old=>{const m=old.clone(),n=(o.name+' '+(old?.name||'')).toLowerCase();if(/skin|body|face|hand|arm|leg|head/.test(n))m.color.set(p.skin);else if(/hair|brow/.test(n))m.color.set(p.hair);else if(/shoe|boot/.test(n))m.color.set('#302923');else if(/cloth|shirt|jacket|torso|top|uniform|upper|sleeve/.test(n))m.color.set(p.shirt);else if(/pant|trouser|lower|skirt/.test(n))m.color.set(p.pants);else{const y=o.getWorldPosition(new THREE.Vector3()).y;if(y>1&&y<1.55)m.color.set(p.shirt);else if(y<.95)m.color.set(p.pants)}return m});o.material=Array.isArray(o.material)?out:out[0]})}
 function saree(root,color){const g=new THREE.Group(),cloth=mat(color,.92);const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,.95,36,1,true),cloth);skirt.position.y=.62;g.add(skirt);const pallu=new THREE.Mesh(new THREE.PlaneGeometry(.62,1.55,1,8),cloth);pallu.position.set(.28,1.45,.28);pallu.rotation.z=-.2;g.add(pallu);const trim=new THREE.Mesh(new THREE.BoxGeometry(.65,.055,.025),mat('#c8a35d'));trim.position.set(.28,.68,.61);trim.rotation.z=-.2;g.add(trim);root.add(g)}
 function add(base,i){const p=palette[i],model=SkeletonUtils.clone(base);tint(model,p);const group=new THREE.Group();group.add(model);group.scale.setScalar([2,4,6].includes(i)?.92:1);if(p.saree)saree(group,p.shirt);scene.add(group);const mixer=new THREE.AnimationMixer(model);mixers.push(mixer);const idle=clips.find(c=>/idle/i.test(c.name))||clips[0],walk=clips.find(c=>/walk/i.test(c.name));group.userData={mixer,idle,walk};if(idle)mixer.clipAction(idle).play();people.push(group)}
-const loader=new GLTFLoader();loader.load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{clips=g.animations;for(let i=0;i<7;i++){add(g.scene,i);people[i].visible=i<3}document.querySelector('#status').textContent='Rigged character loaded · seven recoloured instances';document.querySelector('#loading').classList.add('hide');reset()},undefined,e=>document.querySelector('#status').textContent='Could not load external GLB. Check your internet connection and reload.');
+const loader=new GLTFLoader();
+let loadAttempt=0, loadFinished=false, loadTimer=null;
+const modelUrls=[
+ 'https://raw.githubusercontent.com/mrdoob/three.js/r171/examples/models/gltf/Soldier.glb',
+ 'https://threejs.org/examples/models/gltf/Soldier.glb'
+];
+function finishWithModel(g){
+ if(loadFinished)return;loadFinished=true;clearTimeout(loadTimer);clips=g.animations||[];
+ for(let i=0;i<7;i++){add(g.scene,i);people[i].visible=i<3}
+ document.querySelector('#status').textContent='Character loaded · seven recoloured instances';
+ document.querySelector('#loading').classList.add('hide');reset();
+}
+function showLoadFailure(message){
+ clearTimeout(loadTimer);
+ document.querySelector('#loadTitle').textContent='Character model did not load';
+ document.querySelector('#loadMessage').textContent='The building scene is ready, but the external GLB host did not respond. This is a network/asset-loading problem, not a phone compatibility message.';
+ document.querySelector('#status').textContent=message;
+ document.querySelector('#retry').style.display='inline-block';
+ document.querySelector('#continue').style.display='inline-block';
+}
+function tryModel(){
+ if(loadFinished)return;
+ const url=modelUrls[loadAttempt];
+ document.querySelector('#status').textContent='Trying character source '+(loadAttempt+1)+' of '+modelUrls.length+'…';
+ clearTimeout(loadTimer);
+ loadTimer=setTimeout(()=>{
+   if(loadFinished)return;
+   if(loadAttempt<modelUrls.length-1){loadAttempt++;tryModel()}
+   else showLoadFailure('Both character sources timed out. Check the connection and retry.');
+ },12000);
+ loader.load(url,finishWithModel,undefined,()=>{
+   if(loadFinished)return;clearTimeout(loadTimer);
+   if(loadAttempt<modelUrls.length-1){loadAttempt++;tryModel()}
+   else showLoadFailure('Both character sources failed to load. The external model host may be blocked.');
+ });
+}
+document.querySelector('#retry').onclick=()=>{loadFinished=false;loadAttempt=0;document.querySelector('#retry').style.display='none';document.querySelector('#continue').style.display='none';document.querySelector('#loadTitle').textContent='Preparing your family visit';document.querySelector('#loadMessage').textContent='Trying the character model sources again…';tryModel()};
+document.querySelector('#continue').onclick=()=>{clearTimeout(loadTimer);document.querySelector('#loading').classList.add('hide');document.querySelector('#status').textContent='Continuing without the external character model';};
+tryModel();
 const stages=[['ARRIVAL','Safal Park, Nerul','You arrive with your mother and father. Walk towards the society entrance.','WALK TO THE L-BEND →'],['THE L-BEND','Turn right at the corner','The open car park is immediately on your right. Continue towards the lobby.','WALK TO THE LOBBY →'],['OPEN PARKING','The right-hand car park','Walk past the parked cars and enter the building.','ENTER THE LOBBY →'],['GROUND FLOOR','The lobby and elevator','Your family reaches the lift together.','TAKE THE LIFT →'],['THIRD FLOOR','Exit on floor three','Walk right, pass the common gate and continue to C301.','WALK TO C301 →'],['C301','Meet the family','Hari, Latha and Sabari welcome you and your parents.','MEET LAKSHMI →'],['THE MOMENT','Lakshmi arrives','Lakshmi appears separately in her green saree.','REPLAY →']];
 let stage=0,drag=false,lastX=0,yaw=0,clock=new THREE.Clock(),moving=false,t=0,from=[],to=[];
 function setStage(i){stage=i;const s=stages[i];document.querySelector('#step').textContent=String(i+1).padStart(2,'0')+' / 07 · '+s[0];document.querySelector('#eyebrow').textContent=s[0];document.querySelector('#heading').textContent=s[1];document.querySelector('#desc').textContent=s[2];document.querySelector('#next').textContent=s[3]}
